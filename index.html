@@ -22,4 +22,37 @@ async function load(){const result=await api('list');const items=result.items||[
 async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(e){alert(e.message+' - \u0e01\u0e23\u0e38\u0e13\u0e32\u0e15\u0e23\u0e27\u0e08\u0e2a\u0e2d\u0e1a\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e25\u0e48\u0e32\u0e2a\u0e38\u0e14\u0e01\u0e48\u0e2d\u0e19\u0e25\u0e2d\u0e07\u0e2a\u0e48\u0e07\u0e0b\u0e49\u0e33');}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
 $('refresh').onclick=()=>run(load);$('requestForm').onsubmit=e=>{e.preventDefault();run(async()=>{const data={};for(const k of ['requestDate','leaveTime','returnTime','destination','purpose'])data[k]=$(k).value.trim();if(!data.destination||!data.purpose||data.returnTime<=data.leaveTime)throw Error('\u0e01\u0e23\u0e38\u0e13\u0e32\u0e01\u0e23\u0e2d\u0e01\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e43\u0e2b\u0e49\u0e04\u0e23\u0e1a \u0e41\u0e25\u0e30\u0e40\u0e27\u0e25\u0e32\u0e01\u0e25\u0e31\u0e1a\u0e15\u0e49\u0e2d\u0e07\u0e2d\u0e22\u0e39\u0e48\u0e2b\u0e25\u0e31\u0e07\u0e40\u0e27\u0e25\u0e32\u0e2d\u0e2d\u0e01');const result=await api('submit',{data});$('requestForm').reset();alert(result.message||'\u0e2a\u0e48\u0e07\u0e04\u0e33\u0e02\u0e2d\u0e41\u0e25\u0e49\u0e27');await load();});};
 async function start(){try{await liff.init({liffId:LIFF_ID});if(!liff.isLoggedIn()){liff.login();return;}token=liff.getIDToken();if(!token)throw Error('\u0e44\u0e21\u0e48\u0e1e\u0e1a LINE ID Token');const data=await api('init');if(!data.registered){$('status').textContent='\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e25\u0e07\u0e17\u0e30\u0e40\u0e1a\u0e35\u0e22\u0e19\u0e1c\u0e39\u0e49\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19 \u0e01\u0e23\u0e38\u0e13\u0e32\u0e15\u0e34\u0e14\u0e15\u0e48\u0e2d\u0e1c\u0e39\u0e49\u0e14\u0e39\u0e41\u0e25\u0e23\u0e30\u0e1a\u0e1a';return;}admin=data.role==='ADMIN';if(!admin&&data.role!=='TEACHER')throw Error('\u0e44\u0e21\u0e48\u0e1e\u0e1a\u0e2a\u0e34\u0e17\u0e18\u0e34\u0e4c\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e17\u0e35\u0e48\u0e23\u0e2d\u0e07\u0e23\u0e31\u0e1a');$('status').textContent='\u0e22\u0e34\u0e19\u0e14\u0e35\u0e15\u0e49\u0e2d\u0e19\u0e23\u0e31\u0e1a'+(admin?'\u0e1c\u0e39\u0e49\u0e2d\u0e33\u0e19\u0e27\u0e22\u0e01\u0e32\u0e23 ':' ')+data.teacherName+' | \u0e40\u0e0a\u0e37\u0e48\u0e2d\u0e21\u0e15\u0e48\u0e2d\u0e10\u0e32\u0e19\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08';$('app').hidden=false;$('formPanel').hidden=admin;$('listTitle').textContent=admin?'\u0e1e\u0e34\u0e08\u0e32\u0e23\u0e13\u0e32\u0e04\u0e33\u0e02\u0e2d\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15':'\u0e1b\u0e23\u0e30\u0e27\u0e31\u0e15\u0e34\u0e04\u0e33\u0e02\u0e2d\u0e02\u0e2d\u0e07\u0e09\u0e31\u0e19';await load();}catch(e){$('status').textContent='\u0e40\u0e01\u0e34\u0e14\u0e02\u0e49\u0e2d\u0e1c\u0e34\u0e14\u0e1e\u0e25\u0e32\u0e14: '+e.message;}}start();
+const originalApi = api;
+api = async function(action, extra = {}) {
+  const result = await originalApi(action, extra);
+  if (action === 'init' && !result.registered) {
+    const profile = await liff.getProfile();
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+
+    const field = document.createElement('input');
+    field.value = profile.userId;
+    field.readOnly = true;
+
+    const label = document.createElement('p');
+    label.textContent = 'LINE User ID';
+
+    const button = document.createElement('button');
+    button.textContent = '\u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01 LINE User ID';
+
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+        alert('Copied successfully');
+      } catch (e) {
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+      }
+    };
+
+    panel.append(label, field, button);
+    $('status').after(panel);
+  }
+  return result;
+};
 </script></body></html>
