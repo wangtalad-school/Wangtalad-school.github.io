@@ -1,0 +1,115 @@
+ <!DOCTYPE html>
+
+<html lang="th">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>WANGTALAD SMART OFFICE</title>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+<style>
+
+body {
+
+  font-family: Arial, sans-serif;
+
+  background: #f0f7f4;
+
+  padding: 20px;
+
+}
+
+header {
+
+  background: #087d53;
+
+  color: white;
+
+  padding: 24px;
+
+  border-radius: 18px;
+
+}
+
+#status {
+
+  background: white;
+
+  padding: 20px;
+
+  border-radius: 12px;
+
+  margin-top: 20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <p>WANGTALAD SMART OFFICE</p>
+
+  <h2>ระบบขออนุญาตออกนอกบริเวณโรงเรียน</h2>
+
+  <p>โรงเรียนบ้านวังตาลาดสมบูรณ์</p>
+
+</header>
+
+<div id="status">กำลังเชื่อมต่อ LINE...</div>
+
+<script>
+
+async function start() {
+
+  const status = document.getElementById('status');
+
+  try {
+
+    await liff.init({
+
+      liffId: '2012992833-RbsNo8tJ'
+
+    });
+
+    if (!liff.isLoggedIn()) {
+
+      liff.login();
+
+      return;
+
+    }
+
+    const profile = await liff.getProfile();
+
+    status.textContent =
+
+      'เชื่อมต่อ LINE สำเร็จ ยินดีต้อนรับ ' +
+
+      profile.displayName;
+
+  } catch (error) {
+
+    status.textContent =
+
+      'เกิดข้อผิดพลาด: ' + error.message;
+
+  }
+
+}
+
+start();
+
+</script>
+
+</body>
+
+</html>
